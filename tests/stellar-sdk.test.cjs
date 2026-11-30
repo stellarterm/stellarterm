@@ -86,6 +86,29 @@ function assertSigned(tx, keypair = signer) {
     assert.deepEqual(decoded.signatures[0].hint.toBytes(), keypair.signatureHint());
 }
 
+test('Varial uses the active wallet key while preserving the transaction source', async () => {
+    for (const activeSigner of [signer, recipient]) {
+        const account = await walletAccount({ '@stellar/varial-sdk': {
+            signTransaction: async (xdr, options) => {
+                const tx = sdk.TransactionBuilder.fromXdr(xdr, options.networkPassphrase);
+                const requestedSigner = options.address
+                    ? [signer, recipient].find(key => key.publicKey() === options.address)
+                    : activeSigner;
+                tx.sign(requestedSigner);
+                return { signedTxXdr: tx.toXdr() };
+            },
+        } });
+        for (const network of [sdk.Networks.PUBLIC, sdk.Networks.TESTNET]) {
+            const tx = transaction(network);
+            const signed = await account.signWithVarial(tx);
+            assert.equal(signed.source, signer.publicKey());
+            assert.equal(signed.networkPassphrase, network);
+            assert.deepEqual(signed.hash(), tx.hash());
+            assertSigned(signed, activeSigner);
+        }
+    }
+});
+
 test('memo ID validation preserves uint64 boundaries without the removed UnsignedHyper API', () => {
     for (const value of ['0', '1', '18446744073709551615']) {
         assert.equal(Validate.memo(value, 'MEMO_ID').ready, true, value);
