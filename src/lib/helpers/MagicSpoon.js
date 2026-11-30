@@ -73,7 +73,6 @@ const MagicSpoon = {
             console.log('Signing with Varial extension');
             const { signedTxXdr, error } = await signTransaction(tx.toEnvelope().toXdr('base64'), {
                 networkPassphrase: tx.networkPassphrase,
-                address: keypair.publicKey(),
             });
             if (error) {
                 throw new Error(error.message || 'Unable to sign the transaction with Varial.');
