@@ -6,7 +6,7 @@ const widgetApiParams = {
 
 const widgetThemeParams = {
     theme: 'light',
-    backgroundColor: 'transparent',
+    backgroundColor: '00000000',
     backgroundCard: 'FFFFFF',
     borderColor: 'F4F4F5',
     buttonBackground: '68C86F',
